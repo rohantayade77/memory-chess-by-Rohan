@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Chess - Ronnie Edition</title>
+    <style>
+        :root {
+            --color-red: #E74C3C;
+            --color-green: #27AE60;
+            --color-blue: #3498DB;
+            --color-yellow: #F39C12;
+            --color-white: #ECF0F1;
+            --wood-bg: #8B6F47;
+            --wood-light: #A0826D;
+            --wood-dark: #6F5436;
+            --peg-hidden: #D4A574;
+            --board-bg: #654321;
+            --active-glow: #FFD700;
+            --board-border: #4A3728;
+
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--wood-bg) 0%, var(--wood-dark) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+        }
+
+
+
+        /* Setup Screen */
+        #setup-screen {
+            background: var(--wood-light);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            gap: 40px;
+        }
+
+        .setup-left {
+            flex: 1;
+            text-align: center;
+        }
+
+        .setup-right {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .setup-right h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            font-size: 36px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #f7b731);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--wood-dark);
+            border-radius: 8px;
+            font-size: 16px;
+            background: #fff;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--active-glow);
+        }
+
+        #player-names {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .player-input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .player-input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #fff;
+        }
+
+        .player-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--wood-dark);
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        #start-game-btn {
+            margin-top: 20px;
+        }
+
+        /* Seating Diagram */
+        .seating-diagram {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .seating-board {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--board-bg);
+            border: 4px solid var(--board-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .seat-position {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--active-glow);
+            border: 3px solid var(--wood-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--wood-dark);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            transform: translate(-50%, -50%);
+        }
+
+        .seat-label {
+            position: absolute;
+            font-size: 11px;
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+            transform: translate(-50%, -50%);
+        }
+
+        .seating-list {
+            width: 100%;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .seating-list-item {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .seating-list-item .seat-label-text {
+            font-weight: 600;
+            color: var(--wood-dark);
+        }
+
+        .seating-list-item .player-name-text {
+            color: var(--board-bg);
+            font-weight: 500;
+        }
+
+        /* Game Screen */
+        #game-screen {
+            display: none;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+            margin-bottom: 10px;
+        }
+
+        .turn-indicator {
+            font-size: 20px;
+            color: var(--active-glow);
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+            margin-bottom: 15px;
+        }
+
+        .game-content {
+            position: relative;
+            width: 100%;
+            height: 700px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-main {
+            position: relative;
+            width: 700px;
+            height: 700px;
+        }
+
+        /* Countdown Timer */
+        .countdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .countdown-content {
+            text-align: center;
+        }
+
+        .countdown-text {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        .countdown-number {
+            font-size: 120px;
+            font-weight: bold;
+            color: var(--active-glow);
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            animation: pulse 1s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        /* Dice - Player Specific Positioning */
+        .dice-container {
+            position: absolute;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .dice-label {
+            font-size: 14px;
+            color: #fff;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+        }
+
+        .dice {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            border: 3px solid var(--wood-dark);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            background: var(--peg-hidden);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .dice:hover:not(.rolling):not(.disabled) {
+            transform: scale(1.08);
+        }
+
+        .dice.active {
+            border-color: var(--active-glow);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+            animation: diceGlow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes diceGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.8); }
+            50% { box-shadow: 0 0 35px rgba(255, 215, 0, 1); }
+        }
+
+        .dice.rolling {
+            animation: diceRoll 1s ease-in-out;
+        }
+
+        .dice.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @keyframes diceRoll {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(180deg) scale(1.1); }
+            50% { transform: rotate(360deg) scale(1); }
+            75% { transform: rotate(540deg) scale(1.1); }
+            100% { transform: rotate(720deg) scale(1); }
+        }
+
+        /* Board - Circular Design */
+        .board-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            background: var(--board-bg);
+            border-radius: 50%;
+            border: 8px solid var(--board-border);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .board {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .peg {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--peg-hidden);
+            border: 3px solid var(--wood-dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3);
+            transform: translate(-50%, -50%);
+        }
+
+        .peg:hover:not(.revealed):not(.disabled) {
+            cursor: pointer;
+        }
+
+        .peg.revealed {
+            animation: revealPeg 0.4s ease-out;
+            cursor: default;
+            transform: translate(-50%, -50%);
+        }
+
+        .peg.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .peg.correct {
+            animation: correctGuess 0.6s ease-out;
+        }
+
+        .peg.wrong {
+            animation: wrongGuess 0.5s ease-out;
+        }
+
+        @keyframes revealPeg {
+            0% { transform: translate(-50%, -50%) scale(1) rotateY(0deg); }
+            50% { transform: translate(-50%, -50%) scale(1.15) rotateY(90deg); }
+            100% { transform: translate(-50%, -50%) scale(1) rotateY(0deg); }
+        }
+
+        @keyframes correctGuess {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            25% { transform: translate(-50%, -50%) scale(1.2); }
+            50% { transform: translate(-50%, -50%) scale(0.95); }
+            75% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        @keyframes wrongGuess {
+            0%, 100% { transform: translate(-50%, -50%); }
+            25% { transform: translate(calc(-50% - 10px), -50%); }
+            75% { transform: translate(calc(-50% + 10px), -50%); }
+        }
+
+        /* Player Info Cards - Around Board */
+        .player-info {
+            position: absolute;
+            background: var(--wood-light);
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            min-width: 120px;
+            z-index: 5;
+        }
+
+        .player-info.active {
+            border: 3px solid var(--active-glow);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.7);
+            animation: playerGlow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes playerGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.7); }
+            50% { box-shadow: 0 0 35px rgba(255, 215, 0, 0.9); }
+        }
+
+        .player-info-name {
+            font-weight: 600;
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .player-info-score {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--active-glow);
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+
+        .restart-btn-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Mute Button */
+        .mute-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--wood-light);
+            border: 3px solid var(--wood-dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+
+        .mute-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .mute-btn.muted {
+            background: var(--wood-dark);
+        }
+
+        /* Game Over Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: var(--wood-light);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 600px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+            animation: modalFadeIn 0.5s ease-out;
+            margin: 20px;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .winner-announcement {
+            font-size: 24px;
+            color: var(--active-glow);
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        .final-scores {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .final-score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 5px;
+        }
+
+        .final-score-item.winner {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 193, 7, 0.3));
+            border: 2px solid var(--active-glow);
+            font-weight: bold;
+        }
+
+
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            #setup-screen {
+                flex-direction: column;
+                max-width: 500px;
+            }
+
+            .setup-right {
+                margin-top: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-content {
+                height: 600px;
+            }
+
+            .game-main {
+                width: 600px;
+                height: 600px;
+            }
+
+            .board-container {
+                width: 320px;
+                height: 320px;
+            }
+
+            .peg {
+                width: 30px;
+                height: 30px;
+            }
+
+            .dice {
+                width: 65px;
+                height: 65px;
+                font-size: 10px;
+            }
+
+            .dice-label {
+                font-size: 12px;
+            }
+
+            .player-info {
+                min-width: 90px;
+                padding: 8px 12px;
+            }
+
+            .player-info-name {
+                font-size: 12px;
+            }
+
+            .player-info-score {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+
+        <!-- Setup Screen -->
+        <div id="setup-screen">
+            <!-- Left Section: Player Input -->
+            <div class="setup-left">
+                <div class="logo">🎮 Memory Chess</div>
+                <div class="subtitle">Color Quest Edition</div>
+                
+                <div class="form-group">
+                    <label for="num-players">Select Number of Players</label>
+                    <select id="num-players">
+                        <option value="2">2 Players</option>
+                        <option value="3">3 Players</option>
+                        <option value="4">4 Players</option>
+                        <option value="5">5 Players</option>
+                        <option value="6">6 Players</option>
+                    </select>
+                </div>
+
+                <div id="player-names"></div>
+
+                <button class="btn btn-primary" id="start-game-btn" disabled>Start Game</button>
+            </div>
+
+            <!-- Right Section: Seating Visualization -->
+            <div class="setup-right">
+                <h2>Player Seating Arrangement</h2>
+                <div class="seating-diagram" id="seating-diagram">
+                    <div class="seating-board">Game<br>Board</div>
+                </div>
+                <div class="seating-list" id="seating-list"></div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen">
+            <div class="game-header">
+                <div class="game-title">🎮 Memory Chess - Color Quest</div>
+                <div class="turn-indicator" id="turn-indicator">Player 1's Turn</div>
+            </div>
+
+            <div class="game-content">
+                <div class="game-main" id="game-main">
+                    <!-- Dice and player info will be positioned dynamically -->
+                    <div class="board-container">
+                        <div class="board" id="board"></div>
+                    </div>
+                </div>
+                <div class="restart-btn-container">
+                    <button class="btn btn-secondary" id="restart-btn">Restart Game</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Countdown Overlay -->
+    <div class="countdown-overlay" id="countdown-overlay">
+        <div class="countdown-content">
+            <div class="countdown-text">Memorize the colors!</div>
+            <div class="countdown-number" id="countdown-number">5</div>
+        </div>
+    </div>
+
+    <!-- Mute Button -->
+    <button class="mute-btn" id="mute-btn" title="Toggle Sound">🔊</button>
+
+    <!-- Game Over Modal -->
+    <div class="modal" id="game-over-modal">
+        <div class="modal-content">
+            <div class="modal-title">🎉 Game Over! 🎉</div>
+            <div class="winner-announcement" id="winner-announcement"></div>
+            <div class="final-scores" id="final-scores"></div>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-primary" id="play-again-btn">Play Again</button>
+                <button class="btn btn-secondary" id="main-menu-btn">Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Configuration
+        const CONFIG = {
+            BOARD_SIZE: 36,
+            INITIAL_REVEAL_TIME: 5,
+            TARGET_SCORE: 10,
+            PEG_SIZE: 40,
+            POINTS_PER_CORRECT: 1,
+            RINGS: [
+                { pegs: 1, radius: 0, angleSpacing: 0 },
+                { pegs: 6, radius: 60, angleSpacing: 60 },
+                { pegs: 12, radius: 120, angleSpacing: 30 },
+                { pegs: 17, radius: 180, angleSpacing: 360/17 }
+            ],
+            COLORS: [
+                { name: 'red', hex: '#E74C3C', count: 7 },
+                { name: 'green', hex: '#27AE60', count: 7 },
+                { name: 'blue', hex: '#3498DB', count: 8 },
+                { name: 'yellow', hex: '#F39C12', count: 7 },
+                { name: 'white', hex: '#ECF0F1', count: 7 }
+            ],
+            WRONG_GUESS_DISPLAY_TIME: 1000,
+            MIN_PLAYERS: 2,
+            MAX_PLAYERS: 6,
+            DICE_ORBIT_RADIUS: 300,
+            PLAYER_INFO_ORBIT_RADIUS: 320,
+            DICE_ANGLES: {
+                2: [0, 180],
+                3: [0, 120, 240],
+                4: [0, 90, 180, 270],
+                5: [0, 72, 144, 216, 288],
+                6: [0, 60, 120, 180, 240, 300]
+            }
+        };
+
+        // Audio System
+        const AudioSystem = {
+            context: null,
+            isMuted: false,
+            backgroundMusicGain: null,
+            backgroundMusicOscillators: [],
+            
+            init() {
+                this.context = new (window.AudioContext || window.webkitAudioContext)();
+                this.backgroundMusicGain = this.context.createGain();
+                this.backgroundMusicGain.connect(this.context.destination);
+                this.backgroundMusicGain.gain.value = 0.4;
+            },
+            
+            resume() {
+                if (this.context && this.context.state === 'suspended') {
+                    this.context.resume();
+                }
+            },
+            
+            playDiceRoll() {
+                if (this.isMuted || !this.context) return;
+                this.resume();
+                
+                const duration = 1;
+                const now = this.context.currentTime;
+                
+                // Create rattling sound with multiple random frequencies
+                for (let i = 0; i < 15; i++) {
+                    const osc = this.context.createOscillator();
+                    const gain = this.context.createGain();
+                    
+                    osc.type = 'square';
+                    osc.frequency.value = 400 + Math.random() * 400;
+                    
+                    gain.gain.setValueAtTime(0, now);
+                    gain.gain.linearRampToValueAtTime(0.05, now + i * 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.05 + 0.05);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.context.destination);
+                    
+                    osc.start(now + i * 0.05);
+                    osc.stop(now + i * 0.05 + 0.1);
+                }
+            },
+            
+            playCorrectGuess() {
+                if (this.isMuted || !this.context) return;
+                this.resume();
+                
+                const now = this.context.currentTime;
+                const duration = 0.8;
+                
+                // Happy chime with harmonic frequencies
+                const frequencies = [523.25, 659.25, 783.99]; // C5, E5, G5 (major chord)
+                
+                frequencies.forEach((freq, index) => {
+                    const osc = this.context.createOscillator();
+                    const gain = this.context.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    
+                    const startTime = now + index * 0.1;
+                    gain.gain.setValueAtTime(0, startTime);
+                    gain.gain.linearRampToValueAtTime(0.3, startTime + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.context.destination);
+                    
+                    osc.start(startTime);
+                    osc.stop(startTime + duration);
+                });
+            },
+            
+            playWrongGuess() {
+                if (this.isMuted || !this.context) return;
+                this.resume();
+                
+                const now = this.context.currentTime;
+                const duration = 0.5;
+                
+                // Descending buzzer sound
+                const osc = this.context.createOscillator();
+                const gain = this.context.createGain();
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(200, now + duration);
+                
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+                
+                osc.connect(gain);
+                gain.connect(this.context.destination);
+                
+                osc.start(now);
+                osc.stop(now + duration);
+            },
+            
+            playGameStart() {
+                if (this.isMuted || !this.context) return;
+                this.resume();
+                
+                const now = this.context.currentTime;
+                
+                // Upbeat fanfare with ascending notes
+                const melody = [
+                    { freq: 523.25, time: 0, duration: 0.3 },    // C5
+                    { freq: 659.25, time: 0.3, duration: 0.3 },  // E5
+                    { freq: 783.99, time: 0.6, duration: 0.3 },  // G5
+                    { freq: 1046.50, time: 0.9, duration: 0.5 }  // C6
+                ];
+                
+                melody.forEach(note => {
+                    const osc = this.context.createOscillator();
+                    const gain = this.context.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.value = note.freq;
+                    
+                    const startTime = now + note.time;
+                    gain.gain.setValueAtTime(0, startTime);
+                    gain.gain.linearRampToValueAtTime(0.4, startTime + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.01, startTime + note.duration);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.context.destination);
+                    
+                    osc.start(startTime);
+                    osc.stop(startTime + note.duration);
+                });
+            },
+            
+            playGameEnd() {
+                if (this.isMuted || !this.context) return;
+                this.resume();
+                
+                const now = this.context.currentTime;
+                
+                // Victory fanfare with triumphant progression
+                const melody = [
+                    { freq: 523.25, time: 0, duration: 0.4 },     // C5
+                    { freq: 659.25, time: 0.3, duration: 0.4 },   // E5
+                    { freq: 783.99, time: 0.6, duration: 0.4 },   // G5
+                    { freq: 1046.50, time: 0.9, duration: 0.6 },  // C6
+                    { freq: 783.99, time: 1.3, duration: 0.3 },   // G5
+                    { freq: 1046.50, time: 1.6, duration: 0.8 }   // C6
+                ];
+                
+                melody.forEach(note => {
+                    const osc = this.context.createOscillator();
+                    const gain = this.context.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.value = note.freq;
+                    
+                    const startTime = now + note.time;
+                    gain.gain.setValueAtTime(0, startTime);
+                    gain.gain.linearRampToValueAtTime(0.5, startTime + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.01, startTime + note.duration);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.context.destination);
+                    
+                    osc.start(startTime);
+                    osc.stop(startTime + note.duration);
+                });
+            },
+            
+            startBackgroundMusic() {
+                if (this.isMuted || !this.context) return;
+                this.resume();
+                this.stopBackgroundMusic();
+                
+                // Create a simple, upbeat melody loop
+                const melody = [
+                    { freq: 523.25, duration: 0.5 },  // C5
+                    { freq: 587.33, duration: 0.5 },  // D5
+                    { freq: 659.25, duration: 0.5 },  // E5
+                    { freq: 783.99, duration: 0.5 },  // G5
+                    { freq: 659.25, duration: 0.5 },  // E5
+                    { freq: 587.33, duration: 0.5 },  // D5
+                    { freq: 523.25, duration: 1.0 }   // C5
+                ];
+                
+                const loopDuration = melody.reduce((sum, note) => sum + note.duration, 0);
+                
+                const playLoop = (startTime) => {
+                    let currentTime = 0;
+                    
+                    melody.forEach(note => {
+                        const osc = this.context.createOscillator();
+                        const gain = this.context.createGain();
+                        
+                        osc.type = 'sine';
+                        osc.frequency.value = note.freq;
+                        
+                        const noteStart = startTime + currentTime;
+                        gain.gain.setValueAtTime(0, noteStart);
+                        gain.gain.linearRampToValueAtTime(0.15, noteStart + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.01, noteStart + note.duration);
+                        
+                        osc.connect(gain);
+                        gain.connect(this.backgroundMusicGain);
+                        
+                        osc.start(noteStart);
+                        osc.stop(noteStart + note.duration);
+                        
+                        this.backgroundMusicOscillators.push({ osc, stopTime: noteStart + note.duration });
+                        currentTime += note.duration;
+                    });
+                };
+                
+                // Play initial loop and schedule repeats
+                const scheduleLoops = () => {
+                    const now = this.context.currentTime;
+                    playLoop(now);
+                    
+                    // Schedule next loop
+                    this.backgroundMusicTimeout = setTimeout(() => {
+                        if (!this.isMuted && gameState.gamePhase === 'playing') {
+                            scheduleLoops();
+                        }
+                    }, loopDuration * 1000);
+                };
+                
+                scheduleLoops();
+            },
+            
+            stopBackgroundMusic() {
+                if (this.backgroundMusicTimeout) {
+                    clearTimeout(this.backgroundMusicTimeout);
+                    this.backgroundMusicTimeout = null;
+                }
+                
+                // Stop all oscillators
+                const now = this.context ? this.context.currentTime : 0;
+                this.backgroundMusicOscillators.forEach(({ osc, stopTime }) => {
+                    try {
+                        if (stopTime > now) {
+                            osc.stop(now);
+                        }
+                    } catch (e) {
+                        // Oscillator already stopped
+                    }
+                });
+                this.backgroundMusicOscillators = [];
+            },
+            
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                if (this.isMuted) {
+                    this.stopBackgroundMusic();
+                } else if (gameState.gamePhase === 'playing') {
+                    this.startBackgroundMusic();
+                }
+                return this.isMuted;
+            }
+        };
+
+        // Game State
+        let gameState = {
+            players: [],
+            currentPlayerIndex: 0,
+            pegColors: [],
+            revealedPegs: [],
+            diceColor: null,
+            diceRolled: false,
+            gamePhase: 'setup'
+        };
+
+        // DOM Elements
+        const setupScreen = document.getElementById('setup-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const numPlayersSelect = document.getElementById('num-players');
+        const playerNamesDiv = document.getElementById('player-names');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const board = document.getElementById('board');
+        const gameMain = document.getElementById('game-main');
+        const turnIndicator = document.getElementById('turn-indicator');
+        const restartBtn = document.getElementById('restart-btn');
+        const countdownOverlay = document.getElementById('countdown-overlay');
+        const countdownNumber = document.getElementById('countdown-number');
+        const gameOverModal = document.getElementById('game-over-modal');
+        const winnerAnnouncement = document.getElementById('winner-announcement');
+        const finalScores = document.getElementById('final-scores');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const mainMenuBtn = document.getElementById('main-menu-btn');
+        const muteBtn = document.getElementById('mute-btn');
+
+        // Seat labels configuration
+        const SEAT_LABELS = {
+            2: ['North (Top)', 'South (Bottom)'],
+            3: ['North (Top)', 'Southeast', 'Southwest'],
+            4: ['North (Top)', 'East (Right)', 'South (Bottom)', 'West (Left)'],
+            5: ['North (Top)', 'Northeast', 'Southeast', 'Southwest', 'Northwest'],
+            6: ['North (Top)', 'Northeast', 'Southeast', 'South (Bottom)', 'Southwest', 'Northwest']
+        };
+
+
+
+        // Initialize Setup
+        function initSetup() {
+            // Initialize Audio System
+            try {
+                AudioSystem.init();
+            } catch (e) {
+                console.warn('Web Audio API not supported:', e);
+            }
+            
+            numPlayersSelect.addEventListener('change', updatePlayerInputs);
+            startGameBtn.addEventListener('click', startGame);
+            restartBtn.addEventListener('click', resetToSetup);
+            playAgainBtn.addEventListener('click', resetToSetup);
+            mainMenuBtn.addEventListener('click', resetToSetup);
+            muteBtn.addEventListener('click', toggleMute);
+        }
+        
+        function toggleMute() {
+            const isMuted = AudioSystem.toggleMute();
+            muteBtn.textContent = isMuted ? '🔇' : '🔊';
+            muteBtn.classList.toggle('muted', isMuted);
+        }
+
+        function updatePlayerInputs() {
+            const numPlayers = parseInt(numPlayersSelect.value);
+            playerNamesDiv.innerHTML = '';
+            playerNamesDiv.style.display = 'block';
+
+            for (let i = 1; i <= numPlayers; i++) {
+                const group = document.createElement('div');
+                group.className = 'player-input-group';
+
+                const label = document.createElement('label');
+                label.textContent = `Player ${i} Name:`;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'player-input';
+                input.placeholder = `Player ${i}`;
+                input.value = `Player ${i}`;
+                input.dataset.playerIndex = i - 1;
+                input.addEventListener('input', updateSeatingDiagram);
+
+                group.appendChild(label);
+                group.appendChild(input);
+                playerNamesDiv.appendChild(group);
+            }
+
+            validatePlayerNames();
+            updateSeatingDiagram();
+        }
+
+        function validatePlayerNames() {
+            const playerInputs = playerNamesDiv.querySelectorAll('.player-input');
+            let allValid = true;
+
+            playerInputs.forEach(input => {
+                if (!input.value.trim()) {
+                    allValid = false;
+                }
+            });
+
+            startGameBtn.disabled = !allValid;
+        }
+
+        function updateSeatingDiagram() {
+            const numPlayers = parseInt(numPlayersSelect.value);
+            const playerInputs = playerNamesDiv.querySelectorAll('.player-input');
+            const playerNames = Array.from(playerInputs).map(input => input.value.trim() || `Player ${parseInt(input.dataset.playerIndex) + 1}`);
+            
+            const diagram = document.getElementById('seating-diagram');
+            const seatingList = document.getElementById('seating-list');
+            const angles = CONFIG.DICE_ANGLES[numPlayers];
+            const labels = SEAT_LABELS[numPlayers];
+
+            // Clear existing seats
+            const existingSeats = diagram.querySelectorAll('.seat-position, .seat-label');
+            existingSeats.forEach(el => el.remove());
+
+            // Draw seats around the board
+            const centerX = 150;
+            const centerY = 150;
+            const radius = 120;
+
+            angles.forEach((angle, index) => {
+                const angleRad = (angle - 90) * Math.PI / 180;
+                const x = centerX + radius * Math.cos(angleRad);
+                const y = centerY + radius * Math.sin(angleRad);
+
+                // Create seat position
+                const seat = document.createElement('div');
+                seat.className = 'seat-position';
+                seat.textContent = index + 1;
+                seat.style.left = x + 'px';
+                seat.style.top = y + 'px';
+                diagram.appendChild(seat);
+
+                // Create seat label
+                const labelRadius = radius + 40;
+                const labelX = centerX + labelRadius * Math.cos(angleRad);
+                const labelY = centerY + labelRadius * Math.sin(angleRad);
+
+                const label = document.createElement('div');
+                label.className = 'seat-label';
+                label.textContent = playerNames[index];
+                label.style.left = labelX + 'px';
+                label.style.top = labelY + 'px';
+                diagram.appendChild(label);
+            });
+
+            // Update seating list
+            seatingList.innerHTML = '';
+            labels.forEach((label, index) => {
+                const item = document.createElement('div');
+                item.className = 'seating-list-item';
+
+                const seatLabel = document.createElement('span');
+                seatLabel.className = 'seat-label-text';
+                seatLabel.textContent = `Seat ${index + 1} (${label}):`;
+
+                const playerName = document.createElement('span');
+                playerName.className = 'player-name-text';
+                playerName.textContent = playerNames[index];
+
+                item.appendChild(seatLabel);
+                item.appendChild(playerName);
+                seatingList.appendChild(item);
+            });
+
+            validatePlayerNames();
+        }
+
+        function startGame() {
+            if (startGameBtn.disabled) return;
+
+            const numPlayers = parseInt(numPlayersSelect.value);
+            const playerInputs = playerNamesDiv.querySelectorAll('.player-input');
+            
+            gameState.players = [];
+            playerInputs.forEach(input => {
+                const name = input.value.trim();
+                if (!name) {
+                    return;
+                }
+                gameState.players.push({
+                    name: name,
+                    score: 0
+                });
+            });
+
+            if (gameState.players.length < CONFIG.MIN_PLAYERS) {
+                alert('Please enter names for all players!');
+                return;
+            }
+
+            gameState.currentPlayerIndex = 0;
+            gameState.diceColor = null;
+            gameState.diceRolled = false;
+            gameState.gamePhase = 'playing';
+            
+            // Play game start sound
+            AudioSystem.playGameStart();
+
+            setupScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+
+            // Clear previous game elements
+            const oldDice = gameMain.querySelectorAll('.dice-container');
+            const oldPlayerInfo = gameMain.querySelectorAll('.player-info');
+            oldDice.forEach(el => el.remove());
+            oldPlayerInfo.forEach(el => el.remove());
+
+            initBoard();
+            initDice();
+            updateScoreboard();
+            updateTurnIndicator();
+            showInitialColors();
+        }
+
+        function initBoard() {
+            board.innerHTML = '';
+            gameState.pegColors = [];
+            gameState.revealedPegs = new Array(CONFIG.BOARD_SIZE).fill(false);
+
+            // Create color array with distribution
+            const colors = [];
+            CONFIG.COLORS.forEach(color => {
+                for (let i = 0; i < color.count; i++) {
+                    colors.push(color);
+                }
+            });
+
+            // Shuffle colors
+            for (let i = colors.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [colors[i], colors[j]] = [colors[j], colors[i]];
+            }
+
+            gameState.pegColors = colors;
+
+            // Create pegs in circular arrangement with precise positioning
+            // Board container is 400px x 400px, center is at (200, 200)
+            const centerX = 200;
+            const centerY = 200;
+            const pegSize = CONFIG.PEG_SIZE;
+            let pegIndex = 0;
+
+            CONFIG.RINGS.forEach(ring => {
+                if (ring.pegs === 1) {
+                    // Center peg (Ring 1)
+                    const peg = document.createElement('div');
+                    peg.className = 'peg disabled';
+                    peg.dataset.index = pegIndex;
+                    // Position at exact center with custom size
+                    peg.style.left = centerX + 'px';
+                    peg.style.top = centerY + 'px';
+                    peg.style.width = pegSize + 'px';
+                    peg.style.height = pegSize + 'px';
+                    peg.addEventListener('click', handlePegClick);
+                    board.appendChild(peg);
+                    pegIndex++;
+                } else {
+                    // Outer rings with evenly spaced pegs
+                    for (let i = 0; i < ring.pegs; i++) {
+                        // Calculate angle in degrees, starting from 0° (right side)
+                        const angleDegrees = i * ring.angleSpacing;
+                        // Convert to radians (subtract 90 to start from top)
+                        const angleRad = (angleDegrees - 90) * Math.PI / 180;
+                        
+                        // Calculate precise position
+                        const pegX = centerX + ring.radius * Math.cos(angleRad);
+                        const pegY = centerY + ring.radius * Math.sin(angleRad);
+
+                        const peg = document.createElement('div');
+                        peg.className = 'peg disabled';
+                        peg.dataset.index = pegIndex;
+                        // Set position and size
+                        peg.style.left = pegX + 'px';
+                        peg.style.top = pegY + 'px';
+                        peg.style.width = pegSize + 'px';
+                        peg.style.height = pegSize + 'px';
+                        peg.addEventListener('click', handlePegClick);
+                        board.appendChild(peg);
+
+                        pegIndex++;
+                    }
+                }
+            });
+        }
+
+        function showInitialColors() {
+            const pegs = board.querySelectorAll('.peg');
+            pegs.forEach((peg, index) => {
+                peg.style.backgroundColor = gameState.pegColors[index].hex;
+            });
+
+            countdownOverlay.style.display = 'flex';
+            let timeLeft = CONFIG.INITIAL_REVEAL_TIME;
+            countdownNumber.textContent = timeLeft;
+
+            const countdownInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft > 0) {
+                    countdownNumber.textContent = timeLeft;
+                    countdownNumber.style.animation = 'none';
+                    setTimeout(() => {
+                        countdownNumber.style.animation = 'pulse 1s ease-in-out';
+                    }, 10);
+                } else {
+                    clearInterval(countdownInterval);
+                    hideColors();
+                    countdownOverlay.style.display = 'none';
+                    enableDice();
+                    // Start background music after countdown
+                    AudioSystem.startBackgroundMusic();
+                }
+            }, 1000);
+        }
+
+        function hideColors() {
+            const pegs = board.querySelectorAll('.peg');
+            pegs.forEach(peg => {
+                if (!gameState.revealedPegs[parseInt(peg.dataset.index)]) {
+                    peg.style.backgroundColor = '';
+                }
+            });
+        }
+
+        function initDice() {
+            // Create dice and player info for each player
+            const numPlayers = gameState.players.length;
+            const angles = CONFIG.DICE_ANGLES[numPlayers];
+            const centerX = 350;
+            const centerY = 350;
+
+            gameState.players.forEach((player, index) => {
+                const angleRad = (angles[index] - 90) * Math.PI / 180;
+                
+                // Calculate dice position
+                const diceX = centerX + CONFIG.DICE_ORBIT_RADIUS * Math.cos(angleRad);
+                const diceY = centerY + CONFIG.DICE_ORBIT_RADIUS * Math.sin(angleRad);
+
+                // Create dice container
+                const diceContainer = document.createElement('div');
+                diceContainer.className = 'dice-container';
+                diceContainer.style.left = diceX + 'px';
+                diceContainer.style.top = diceY + 'px';
+                diceContainer.style.transform = 'translate(-50%, -50%)';
+
+                const diceLabel = document.createElement('div');
+                diceLabel.className = 'dice-label';
+                diceLabel.textContent = player.name;
+
+                const diceElement = document.createElement('div');
+                diceElement.className = 'dice disabled';
+                diceElement.dataset.playerIndex = index;
+                diceElement.textContent = 'Roll';
+                diceElement.addEventListener('click', rollDice);
+
+                diceContainer.appendChild(diceLabel);
+                diceContainer.appendChild(diceElement);
+                gameMain.appendChild(diceContainer);
+
+                // Calculate player info position
+                const infoX = centerX + CONFIG.PLAYER_INFO_ORBIT_RADIUS * Math.cos(angleRad);
+                const infoY = centerY + CONFIG.PLAYER_INFO_ORBIT_RADIUS * Math.sin(angleRad);
+
+                // Create player info card
+                const playerInfo = document.createElement('div');
+                playerInfo.className = 'player-info';
+                playerInfo.dataset.playerIndex = index;
+                playerInfo.style.left = infoX + 'px';
+                playerInfo.style.top = infoY + 'px';
+                playerInfo.style.transform = 'translate(-50%, -50%)';
+
+                const playerName = document.createElement('div');
+                playerName.className = 'player-info-name';
+                playerName.textContent = player.name;
+
+                const playerScore = document.createElement('div');
+                playerScore.className = 'player-info-score';
+                playerScore.textContent = player.score;
+
+                playerInfo.appendChild(playerName);
+                playerInfo.appendChild(playerScore);
+                gameMain.appendChild(playerInfo);
+            });
+
+            updateActiveDice();
+        }
+
+        function updateActiveDice() {
+            const allDice = gameMain.querySelectorAll('.dice');
+            const allPlayerInfo = gameMain.querySelectorAll('.player-info');
+
+            allDice.forEach((dice, index) => {
+                if (index === gameState.currentPlayerIndex) {
+                    dice.classList.remove('disabled');
+                    dice.classList.add('active');
+                } else {
+                    dice.classList.add('disabled');
+                    dice.classList.remove('active');
+                }
+            });
+
+            allPlayerInfo.forEach((info, index) => {
+                if (index === gameState.currentPlayerIndex) {
+                    info.classList.add('active');
+                } else {
+                    info.classList.remove('active');
+                }
+            });
+        }
+
+        function rollDice(e) {
+            const dice = e.target;
+            const playerIndex = parseInt(dice.dataset.playerIndex);
+
+            if (playerIndex !== gameState.currentPlayerIndex || 
+                dice.classList.contains('rolling') || 
+                gameState.diceRolled) {
+                return;
+            }
+
+            dice.classList.add('rolling');
+            dice.classList.remove('active');
+            dice.textContent = '';
+            
+            // Play dice roll sound
+            AudioSystem.playDiceRoll();
+
+            setTimeout(() => {
+                const randomColor = CONFIG.COLORS[Math.floor(Math.random() * CONFIG.COLORS.length)];
+                gameState.diceColor = randomColor;
+                gameState.diceRolled = true;
+
+                dice.style.backgroundColor = randomColor.hex;
+                dice.textContent = randomColor.name.toUpperCase();
+                dice.classList.remove('rolling');
+                dice.classList.add('disabled');
+
+                enableBoard();
+            }, 1000);
+        }
+
+        function enableBoard() {
+            const pegs = board.querySelectorAll('.peg');
+            pegs.forEach((peg, index) => {
+                if (!gameState.revealedPegs[index]) {
+                    peg.classList.remove('disabled');
+                }
+            });
+        }
+
+        function disableBoard() {
+            const pegs = board.querySelectorAll('.peg');
+            pegs.forEach(peg => {
+                peg.classList.add('disabled');
+            });
+        }
+
+        function handlePegClick(e) {
+            const peg = e.target;
+            const index = parseInt(peg.dataset.index);
+
+            if (peg.classList.contains('disabled') || !gameState.diceRolled) {
+                return;
+            }
+
+            disableBoard();
+
+            const pegColor = gameState.pegColors[index];
+            peg.style.backgroundColor = pegColor.hex;
+            peg.classList.add('revealed');
+
+            if (pegColor.name === gameState.diceColor.name) {
+                // Correct guess
+                peg.classList.add('correct');
+                gameState.revealedPegs[index] = true;
+                gameState.players[gameState.currentPlayerIndex].score += CONFIG.POINTS_PER_CORRECT;
+                updateScoreboard();
+                
+                // Play correct guess sound
+                AudioSystem.playCorrectGuess();
+
+                setTimeout(() => {
+                    peg.classList.remove('correct');
+                    checkGameEnd();
+                    if (gameState.gamePhase === 'playing') {
+                        nextTurn();
+                    }
+                }, 600);
+            } else {
+                // Wrong guess
+                peg.classList.add('wrong');
+                
+                // Play wrong guess sound
+                AudioSystem.playWrongGuess();
+
+                setTimeout(() => {
+                    peg.style.backgroundColor = '';
+                    peg.classList.remove('revealed', 'wrong');
+                    nextTurn();
+                }, CONFIG.WRONG_GUESS_DISPLAY_TIME);
+            }
+        }
+
+        function nextTurn() {
+            gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+            gameState.diceRolled = false;
+            gameState.diceColor = null;
+
+            // Reset all dice
+            const allDice = gameMain.querySelectorAll('.dice');
+            allDice.forEach((dice, index) => {
+                dice.style.backgroundColor = '';
+                dice.textContent = 'Roll';
+                if (index === gameState.currentPlayerIndex) {
+                    dice.classList.remove('disabled');
+                    dice.classList.add('active');
+                } else {
+                    dice.classList.add('disabled');
+                    dice.classList.remove('active');
+                }
+            });
+
+            updateTurnIndicator();
+            updateScoreboard();
+            updateActiveDice();
+        }
+
+        function updateTurnIndicator() {
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            turnIndicator.textContent = `${currentPlayer.name}'s Turn`;
+        }
+
+        function updateScoreboard() {
+            const allPlayerInfo = gameMain.querySelectorAll('.player-info');
+            
+            allPlayerInfo.forEach((info, index) => {
+                const scoreElement = info.querySelector('.player-info-score');
+                if (scoreElement) {
+                    scoreElement.textContent = gameState.players[index].score;
+                }
+
+                if (index === gameState.currentPlayerIndex && gameState.gamePhase === 'playing') {
+                    info.classList.add('active');
+                } else {
+                    info.classList.remove('active');
+                }
+            });
+        }
+
+        function checkGameEnd() {
+            const allRevealed = gameState.revealedPegs.every(revealed => revealed);
+            const someoneWon = gameState.players.some(player => player.score >= CONFIG.TARGET_SCORE);
+
+            if (allRevealed || someoneWon) {
+                gameState.gamePhase = 'ended';
+                showGameOver();
+            }
+        }
+
+
+
+        function showGameOver() {
+            disableBoard();
+            const allDice = gameMain.querySelectorAll('.dice');
+            allDice.forEach(dice => dice.classList.add('disabled'));
+            
+            // Stop background music and play game end sound
+            AudioSystem.stopBackgroundMusic();
+            AudioSystem.playGameEnd();
+
+            const sortedPlayers = [...gameState.players].sort((a, b) => b.score - a.score);
+            const winner = sortedPlayers[0];
+
+            winnerAnnouncement.textContent = `🏆 ${winner.name} Wins with ${winner.score} points! 🏆`;
+
+            // Final Scores
+            finalScores.innerHTML = '';
+            sortedPlayers.forEach((player, index) => {
+                const item = document.createElement('div');
+                item.className = 'final-score-item';
+                if (index === 0) {
+                    item.classList.add('winner');
+                }
+
+                const name = document.createElement('div');
+                name.textContent = `${index + 1}. ${player.name}`;
+
+                const score = document.createElement('div');
+                score.textContent = `${player.score} points`;
+
+                item.appendChild(name);
+                item.appendChild(score);
+                finalScores.appendChild(item);
+            });
+
+            gameOverModal.style.display = 'flex';
+        }
+
+        function resetToSetup() {
+            gameOverModal.style.display = 'none';
+            gameScreen.style.display = 'none';
+            setupScreen.style.display = 'flex';
+            
+            // Stop background music
+            AudioSystem.stopBackgroundMusic();
+
+            gameState = {
+                players: [],
+                currentPlayerIndex: 0,
+                pegColors: [],
+                revealedPegs: [],
+                diceColor: null,
+                diceRolled: false,
+                gamePhase: 'setup'
+            };
+        }
+
+        // Initialize the game
+        initSetup();
+    </script>
+</body>
+</html>
